@@ -53,41 +53,17 @@ export function NoteItem({
   // Show the saved text right away, even before the refreshed page data arrives.
   const [saved, setSaved] = useState<{ from: string; to: string }>();
   const shown = saved && saved.from === text ? saved.to : text;
-  const fieldId = useId();
-  const { state, onSubmit, pending } = useFormAction(async (prev: ActionState, fd: FormData) => {
-    const res = await updateAction(prev, fd);
-    if (res.ok) {
-      setSaved({ from: text, to: String(fd.get("text") ?? "").trim() });
-      setEditing(false);
-    }
-    return res;
-  });
-
   if (editing)
     return (
-      <form onSubmit={onSubmit} className="space-y-2" noValidate>
-        <label className="sr-only" htmlFor={fieldId}>
-          Muuda märkust
-        </label>
-        <textarea
-          id={fieldId}
-          name="text"
-          rows={3}
-          maxLength={2000}
-          defaultValue={shown}
-          className="input"
-          autoFocus
-          aria-invalid={!!state.fieldErrors?.text}
-        />
-        <FieldError message={state.fieldErrors?.text} />
-        <FormError message={state.error} />
-        <div className="flex gap-2">
-          <SubmitButton pending={pending} className="btn-primary">Salvesta</SubmitButton>
-          <button type="button" className="btn-ghost" onClick={() => setEditing(false)}>
-            Loobu
-          </button>
-        </div>
-      </form>
+      <NoteEditor
+        initial={shown}
+        updateAction={updateAction}
+        onSaved={(to) => {
+          setSaved({ from: text, to });
+          setEditing(false);
+        }}
+        onCancel={() => setEditing(false)}
+      />
     );
 
   return (
@@ -104,5 +80,53 @@ export function NoteItem({
         className="btn-ghost min-w-11 px-2 text-zinc-500"
       />
     </div>
+  );
+}
+
+/** Mounted fresh each time editing opens, so earlier errors do not linger. */
+function NoteEditor({
+  initial,
+  updateAction,
+  onSaved,
+  onCancel,
+}: {
+  initial: string;
+  updateAction: Action;
+  onSaved: (text: string) => void;
+  onCancel: () => void;
+}) {
+  const fieldId = useId();
+  const { state, onSubmit, pending } = useFormAction(async (prev: ActionState, fd: FormData) => {
+    const res = await updateAction(prev, fd);
+    if (res.ok) onSaved(String(fd.get("text") ?? "").trim());
+    return res;
+  });
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-2" noValidate>
+      <label className="sr-only" htmlFor={fieldId}>
+        Muuda märkust
+      </label>
+      <textarea
+        id={fieldId}
+        name="text"
+        rows={3}
+        maxLength={2000}
+        defaultValue={initial}
+        className="input"
+        autoFocus
+        aria-invalid={!!state.fieldErrors?.text}
+      />
+      <FieldError message={state.fieldErrors?.text} />
+      <FormError message={state.error} />
+      <div className="flex gap-2">
+        <SubmitButton pending={pending} className="btn-primary">
+          Salvesta
+        </SubmitButton>
+        <button type="button" className="btn-ghost" onClick={onCancel}>
+          Loobu
+        </button>
+      </div>
+    </form>
   );
 }

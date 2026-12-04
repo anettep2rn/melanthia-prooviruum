@@ -39,12 +39,6 @@ export function AddMemberForm({ action }: { action: Action }) {
 
 export function RenameMemberForm({ action, name }: { action: Action; name: string }) {
   const [editing, setEditing] = useState(false);
-  const fieldId = useId();
-  const { state, onSubmit, pending } = useFormAction(async (prev: ActionState, fd: FormData) => {
-    const res = await action(prev, fd);
-    if (res.ok) setEditing(false);
-    return res;
-  });
 
   if (!editing)
     return (
@@ -55,6 +49,18 @@ export function RenameMemberForm({ action, name }: { action: Action; name: strin
         </button>
       </div>
     );
+
+  // Mounted fresh each time, so errors from an earlier attempt do not linger.
+  return <RenameEditor action={action} name={name} onClose={() => setEditing(false)} />;
+}
+
+function RenameEditor({ action, name, onClose }: { action: Action; name: string; onClose: () => void }) {
+  const fieldId = useId();
+  const { state, onSubmit, pending } = useFormAction(async (prev: ActionState, fd: FormData) => {
+    const res = await action(prev, fd);
+    if (res.ok) onClose();
+    return res;
+  });
 
   return (
     <form onSubmit={onSubmit} className="min-w-0 flex-1 space-y-1" noValidate>
@@ -72,7 +78,7 @@ export function RenameMemberForm({ action, name }: { action: Action; name: strin
           aria-invalid={!!state.fieldErrors?.name}
         />
         <SubmitButton pending={pending} className="btn-primary px-3">OK</SubmitButton>
-        <button type="button" className="btn-ghost px-3" onClick={() => setEditing(false)}>
+        <button type="button" className="btn-ghost px-3" onClick={onClose}>
           Loobu
         </button>
       </div>

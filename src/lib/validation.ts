@@ -34,6 +34,7 @@ export const optionalId = z
 
 export const dateString = z
   .string({ error: "Kuupäev on kohustuslik." })
+  .min(1, "Kuupäev on kohustuslik.")
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Vali korrektne kuupäev.")
   .refine((v) => !Number.isNaN(Date.parse(`${v}T00:00:00Z`)), "Vali korrektne kuupäev.")
   .transform((v) => new Date(`${v}T00:00:00Z`));
