@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
-import { formatDate, toDateInput } from "@/lib/format";
+import { count, formatDate, toDateInput } from "@/lib/format";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { PageHeader } from "@/components/PageHeader";
 import { deleteRehearsal, saveRehearsal } from "../../actions";
@@ -42,7 +42,9 @@ export default async function EditRehearsalPage({ params }: { params: Promise<{ 
       <div className="mt-10 border-t border-zinc-800 pt-6">
         <h2 className="font-semibold">Kustuta proov</h2>
         <p className="mt-1 mb-3 text-sm text-zinc-400">
-          Koos prooviga kustutatakse selle {rehearsal._count.notesBySong} märkust ka lugude ajaloost. Lood, probleemid ja
+          {rehearsal._count.notesBySong > 0
+            ? `Koos prooviga kustutatakse ${count(rehearsal._count.notesBySong, "märkus", "märkust")} ka lugude ajaloost.`
+            : "Proovil pole märkmeid."} Lood, probleemid ja
           ülesanded jäävad alles.
         </p>
         <ConfirmDelete

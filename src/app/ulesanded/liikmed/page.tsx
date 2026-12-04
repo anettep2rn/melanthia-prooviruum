@@ -35,7 +35,7 @@ export default async function MembersPage() {
                   message={
                     <>
                       „{m.name}“ eemaldatakse liikmete nimekirjast.
-                      {m._count.tasks > 0 && ` Tema ${m._count.tasks} ülesannet jäävad alles vastutajata.`}
+                      {m._count.tasks > 0 && ` Tema ${m._count.tasks === 1 ? "ülesanne jääb" : `${m._count.tasks} ülesannet jäävad`} alles vastutajata.`}
                     </>
                   }
                   label={<span aria-label={`Eemalda ${m.name}`}>✕</span>}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { formatDate, todayUtc } from "@/lib/format";
+import { count, formatDate, todayUtc } from "@/lib/format";
 import { EmptyState } from "@/components/EmptyState";
 import { PageHeader } from "@/components/PageHeader";
 
@@ -23,15 +23,15 @@ export default async function RehearsalsPage() {
         href={`/proovid/${r.id}`}
         className={`card block p-4 transition hover:border-zinc-700 ${highlight ? "border-accent/40 bg-accent/5" : ""}`}
       >
-        <p className="font-medium capitalize">{formatDate(r.date)}</p>
+        <p className="font-medium">{formatDate(r.date)}</p>
         <p className="mt-1 truncate text-sm text-zinc-400">
           {r.songs.length ? r.songs.map((s) => s.song.title).join(" · ") : "Lugusid pole valitud"}
         </p>
         {(r._count.notesBySong > 0 || r._count.tasks > 0) && (
           <p className="mt-1 text-xs text-zinc-500">
             {[
-              r._count.notesBySong > 0 && `${r._count.notesBySong} märkust`,
-              r._count.tasks > 0 && `${r._count.tasks} avatud ülesannet`,
+              r._count.notesBySong > 0 && count(r._count.notesBySong, "märkus", "märkust"),
+              r._count.tasks > 0 && count(r._count.tasks, "avatud ülesanne", "avatud ülesannet"),
             ]
               .filter(Boolean)
               .join(" · ")}

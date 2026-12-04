@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
-import { initialState, type ActionState } from "@/lib/action-state";
+
+import type { ActionState } from "@/lib/action-state";
+import { useFormAction } from "@/lib/useFormAction";
 import { FieldError, FormError } from "@/components/FormMessages";
 import { SubmitButton } from "@/components/SubmitButton";
 
@@ -26,11 +27,11 @@ export function TaskForm({
   returnTo: string;
   submitLabel: string;
 }) {
-  const [state, formAction] = useActionState(action, initialState);
+  const { state, onSubmit, pending } = useFormAction(action);
   const fe = state.fieldErrors ?? {};
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form onSubmit={onSubmit} className="space-y-5" noValidate>
       <FormError message={state.error} />
       <input type="hidden" name="returnTo" value={returnTo} />
 
@@ -111,7 +112,7 @@ export function TaskForm({
         </label>
       )}
 
-      <SubmitButton>{submitLabel}</SubmitButton>
+      <SubmitButton pending={pending}>{submitLabel}</SubmitButton>
     </form>
   );
 }

@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
-import { initialState, type ActionState } from "@/lib/action-state";
+import { useEffect, useRef } from "react";
+import type { ActionState } from "@/lib/action-state";
+import { useFormAction } from "@/lib/useFormAction";
 import { FieldError, FormError } from "./FormMessages";
 import { SubmitButton } from "./SubmitButton";
 
 export function IssueForm({ action }: { action: (prev: ActionState, fd: FormData) => Promise<ActionState> }) {
-  const [state, formAction] = useActionState(action, initialState);
+  const { state, onSubmit, pending } = useFormAction(action);
   const ref = useRef<HTMLFormElement>(null);
   const fe = state.fieldErrors ?? {};
 
@@ -15,7 +16,7 @@ export function IssueForm({ action }: { action: (prev: ActionState, fd: FormData
   }, [state]);
 
   return (
-    <form ref={ref} action={formAction} className="space-y-3" noValidate>
+    <form ref={ref} onSubmit={onSubmit} className="space-y-3" noValidate>
       <FormError message={state.error} />
       <div>
         <label htmlFor="issue-title" className="label">
@@ -38,7 +39,7 @@ export function IssueForm({ action }: { action: (prev: ActionState, fd: FormData
         <textarea id="issue-details" name="details" rows={2} className="input" maxLength={500} aria-invalid={!!fe.details} />
         <FieldError message={fe.details} />
       </div>
-      <SubmitButton className="btn-secondary" pendingText="Lisan…">
+      <SubmitButton pending={pending} className="btn-secondary" pendingText="Lisan…">
         Lisa probleem
       </SubmitButton>
     </form>

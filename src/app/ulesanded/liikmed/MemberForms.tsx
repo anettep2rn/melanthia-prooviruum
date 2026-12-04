@@ -1,21 +1,22 @@
 "use client";
 
-import { useActionState, useEffect, useId, useRef, useState } from "react";
-import { initialState, type ActionState } from "@/lib/action-state";
+import { useEffect, useId, useRef, useState } from "react";
+import type { ActionState } from "@/lib/action-state";
+import { useFormAction } from "@/lib/useFormAction";
 import { FieldError, FormError } from "@/components/FormMessages";
 import { SubmitButton } from "@/components/SubmitButton";
 
 type Action = (prev: ActionState, fd: FormData) => Promise<ActionState>;
 
 export function AddMemberForm({ action }: { action: Action }) {
-  const [state, formAction] = useActionState(action, initialState);
+  const { state, onSubmit, pending } = useFormAction(action);
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (state.ok) ref.current?.reset();
   }, [state]);
 
   return (
-    <form ref={ref} action={formAction} className="space-y-2" noValidate>
+    <form ref={ref} onSubmit={onSubmit} className="space-y-2" noValidate>
       <FormError message={state.error} />
       <label htmlFor="new-member" className="label">
         Lisa liige
@@ -29,7 +30,7 @@ export function AddMemberForm({ action }: { action: Action }) {
           maxLength={60}
           aria-invalid={!!state.fieldErrors?.name}
         />
-        <SubmitButton pendingText="Lisan…">Lisa</SubmitButton>
+        <SubmitButton pending={pending} pendingText="Lisan…">Lisa</SubmitButton>
       </div>
       <FieldError message={state.fieldErrors?.name} />
     </form>
@@ -39,11 +40,11 @@ export function AddMemberForm({ action }: { action: Action }) {
 export function RenameMemberForm({ action, name }: { action: Action; name: string }) {
   const [editing, setEditing] = useState(false);
   const fieldId = useId();
-  const [state, formAction] = useActionState(async (prev: ActionState, fd: FormData) => {
+  const { state, onSubmit, pending } = useFormAction(async (prev: ActionState, fd: FormData) => {
     const res = await action(prev, fd);
     if (res.ok) setEditing(false);
     return res;
-  }, initialState);
+  });
 
   if (!editing)
     return (
@@ -56,7 +57,7 @@ export function RenameMemberForm({ action, name }: { action: Action; name: strin
     );
 
   return (
-    <form action={formAction} className="min-w-0 flex-1 space-y-1" noValidate>
+    <form onSubmit={onSubmit} className="min-w-0 flex-1 space-y-1" noValidate>
       <div className="flex gap-2">
         <label className="sr-only" htmlFor={fieldId}>
           Nimi
@@ -70,7 +71,7 @@ export function RenameMemberForm({ action, name }: { action: Action; name: strin
           autoFocus
           aria-invalid={!!state.fieldErrors?.name}
         />
-        <SubmitButton className="btn-primary px-3">OK</SubmitButton>
+        <SubmitButton pending={pending} className="btn-primary px-3">OK</SubmitButton>
         <button type="button" className="btn-ghost px-3" onClick={() => setEditing(false)}>
           Loobu
         </button>

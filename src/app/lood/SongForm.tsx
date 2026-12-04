@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+
 import type { Song } from "@prisma/client";
-import { initialState, type ActionState } from "@/lib/action-state";
+import type { ActionState } from "@/lib/action-state";
+import { useFormAction } from "@/lib/useFormAction";
 import { STATUS_LABEL, STATUS_ORDER } from "@/lib/format";
 import { FieldError, FormError } from "@/components/FormMessages";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -16,11 +17,11 @@ export function SongForm({
   song?: Song;
   submitLabel: string;
 }) {
-  const [state, formAction] = useActionState(action, initialState);
+  const { state, onSubmit, pending } = useFormAction(action);
   const fe = state.fieldErrors ?? {};
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form onSubmit={onSubmit} className="space-y-5" noValidate>
       <FormError message={state.error} />
 
       <div>
@@ -133,7 +134,7 @@ export function SongForm({
         </div>
       </div>
 
-      <SubmitButton>{submitLabel}</SubmitButton>
+      <SubmitButton pending={pending}>{submitLabel}</SubmitButton>
     </form>
   );
 }

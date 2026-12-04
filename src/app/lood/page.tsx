@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { SongStatus } from "@prisma/client";
 import { db } from "@/lib/db";
-import { STATUS_LABEL, STATUS_ORDER } from "@/lib/format";
+import { count, STATUS_LABEL, STATUS_ORDER } from "@/lib/format";
 import { EmptyState } from "@/components/EmptyState";
 import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -81,9 +81,9 @@ export default async function SongsPage({ searchParams }: { searchParams: Promis
                       </p>
                       {(s._count.issues > 0 || s._count.tasks > 0) && (
                         <p className="mt-1 text-xs text-zinc-500">
-                          {s._count.issues > 0 && `${s._count.issues} lahendamata probleemi`}
+                          {s._count.issues > 0 && count(s._count.issues, "lahendamata probleem", "lahendamata probleemi")}
                           {s._count.issues > 0 && s._count.tasks > 0 && " · "}
-                          {s._count.tasks > 0 && `${s._count.tasks} avatud ülesannet`}
+                          {s._count.tasks > 0 && count(s._count.tasks, "avatud ülesanne", "avatud ülesannet")}
                         </p>
                       )}
                     </div>

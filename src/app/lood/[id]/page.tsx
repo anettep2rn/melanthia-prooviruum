@@ -10,6 +10,12 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { TaskItem } from "@/components/TaskItem";
 import { addIssue } from "../actions";
 
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const s = await db.song.findUnique({ where: { id }, select: { title: true } });
+  return { title: s?.title ?? "Lugu" };
+}
+
 export default async function SongPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const song = await db.song.findUnique({

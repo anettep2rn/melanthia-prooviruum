@@ -10,6 +10,12 @@ import { TaskItem } from "@/components/TaskItem";
 import { addNote, deleteNote, updateNote } from "../actions";
 import { AddNoteForm, NoteItem } from "../NoteForms";
 
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const r = await db.rehearsal.findUnique({ where: { id }, select: { date: true } });
+  return { title: r ? `Proov ${formatDate(r.date)}` : "Proov" };
+}
+
 export default async function RehearsalPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const rehearsal = await db.rehearsal.findUnique({
@@ -41,7 +47,7 @@ export default async function RehearsalPage({ params }: { params: Promise<{ id: 
   return (
     <>
       <PageHeader
-        title={<span className="capitalize">{formatDate(rehearsal.date)}</span>}
+        title={formatDate(rehearsal.date)}
         back={{ href: "/proovid", label: "Proovid" }}
         actions={
           <Link href={`/proovid/${id}/muuda`} className="btn-secondary">

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { count } from "@/lib/format";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { PageHeader } from "@/components/PageHeader";
 import { deleteSong, updateSong } from "../../actions";
@@ -23,8 +24,9 @@ export default async function EditSongPage({ params }: { params: Promise<{ id: s
       <div className="mt-10 border-t border-zinc-800 pt-6">
         <h2 className="font-semibold">Kustuta lugu</h2>
         <p className="mt-1 mb-3 text-sm text-zinc-400">
-          Koos looga kustutatakse selle {song._count.notes} proovimärkust ja {song._count.issues} probleemi ning lugu
-          eemaldatakse {song._count.rehearsals} proovi kavast. Seotud ülesanded jäävad alles kogu bändi ülesannetena.
+          Koos looga kustutatakse {count(song._count.notes, "proovimärkus", "proovimärkust")} ja{" "}
+          {count(song._count.issues, "probleem", "probleemi")} ning lugu eemaldatakse{" "}
+          {song._count.rehearsals === 1 ? "1 proovi" : `${song._count.rehearsals} proovi`} kavast. Seotud ülesanded jäävad alles kogu bändi ülesannetena.
         </p>
         <ConfirmDelete
           action={deleteSong.bind(null, song.id)}

@@ -47,3 +47,8 @@ export function todayUtc() {
   const now = new Date();
   return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
 }
+
+/** Estonian count with singular/plural form, e.g. count(1, "märkus", "märkust"). */
+export function count(n: number, one: string, many: string) {
+  return `${n} ${n === 1 ? one : many}`;
+}

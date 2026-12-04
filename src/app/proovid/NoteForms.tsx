@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useEffect, useId, useRef, useState } from "react";
-import { initialState, type ActionState } from "@/lib/action-state";
+import { useEffect, useId, useRef, useState } from "react";
+import type { ActionState } from "@/lib/action-state";
+import { useFormAction } from "@/lib/useFormAction";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { FieldError, FormError } from "@/components/FormMessages";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -9,7 +10,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 type Action = (prev: ActionState, fd: FormData) => Promise<ActionState>;
 
 export function AddNoteForm({ action, songTitle }: { action: Action; songTitle: string }) {
-  const [state, formAction] = useActionState(action, initialState);
+  const { state, onSubmit, pending } = useFormAction(action);
   const ref = useRef<HTMLFormElement>(null);
   const fieldId = useId();
   useEffect(() => {
@@ -17,7 +18,7 @@ export function AddNoteForm({ action, songTitle }: { action: Action; songTitle: 
   }, [state]);
 
   return (
-    <form ref={ref} action={formAction} className="space-y-2" noValidate>
+    <form ref={ref} onSubmit={onSubmit} className="space-y-2" noValidate>
       <label className="sr-only" htmlFor={fieldId}>
         Uus märkus: {songTitle}
       </label>
@@ -32,7 +33,7 @@ export function AddNoteForm({ action, songTitle }: { action: Action; songTitle: 
       />
       <FieldError message={state.fieldErrors?.text} />
       <FormError message={state.error} />
-      <SubmitButton className="btn-secondary w-full sm:w-auto" pendingText="Salvestan…">
+      <SubmitButton pending={pending} className="btn-secondary w-full sm:w-auto" pendingText="Salvestan…">
         Lisa märkus
       </SubmitButton>
     </form>
@@ -50,15 +51,15 @@ export function NoteItem({
 }) {
   const [editing, setEditing] = useState(false);
   const fieldId = useId();
-  const [state, formAction] = useActionState(async (prev: ActionState, fd: FormData) => {
+  const { state, onSubmit, pending } = useFormAction(async (prev: ActionState, fd: FormData) => {
     const res = await updateAction(prev, fd);
     if (res.ok) setEditing(false);
     return res;
-  }, initialState);
+  });
 
   if (editing)
     return (
-      <form action={formAction} className="space-y-2" noValidate>
+      <form onSubmit={onSubmit} className="space-y-2" noValidate>
         <label className="sr-only" htmlFor={fieldId}>
           Muuda märkust
         </label>
@@ -75,7 +76,7 @@ export function NoteItem({
         <FieldError message={state.fieldErrors?.text} />
         <FormError message={state.error} />
         <div className="flex gap-2">
-          <SubmitButton className="btn-primary">Salvesta</SubmitButton>
+          <SubmitButton pending={pending} className="btn-primary">Salvesta</SubmitButton>
           <button type="button" className="btn-ghost" onClick={() => setEditing(false)}>
             Loobu
           </button>

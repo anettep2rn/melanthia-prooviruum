@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
-import { initialState, type ActionState } from "@/lib/action-state";
+import { useMemo, useState } from "react";
+import type { ActionState } from "@/lib/action-state";
+import { useFormAction } from "@/lib/useFormAction";
 import { FieldError, FormError } from "@/components/FormMessages";
 import { SubmitButton } from "@/components/SubmitButton";
 
@@ -32,7 +33,7 @@ export function RehearsalForm({
   initial: { date: string; notes: string; songs: Planned[]; issueIds: string[]; taskIds: string[] };
   submitLabel: string;
 }) {
-  const [state, formAction] = useActionState(action, initialState);
+  const { state, onSubmit, pending } = useFormAction(action);
   const fe = state.fieldErrors ?? {};
 
   const [planned, setPlanned] = useState<Planned[]>(initial.songs);
@@ -101,7 +102,7 @@ export function RehearsalForm({
   }, [issues, planned, songById]);
 
   return (
-    <form action={formAction} className="space-y-8" noValidate>
+    <form onSubmit={onSubmit} className="space-y-8" noValidate>
       <input type="hidden" name="songs" value={JSON.stringify(planned)} />
       {[...issueIds].map((id) => (
         <input key={id} type="hidden" name="issueIds" value={id} />
@@ -164,7 +165,7 @@ export function RehearsalForm({
                 <li key={p.songId} className="card p-3">
                   <div className="flex items-center gap-2">
                     <span className="w-6 shrink-0 text-center text-sm font-semibold text-accent">{i + 1}.</span>
-                    <span className="min-w-0 flex-1 truncate font-medium">{song?.title ?? "Kustutatud lugu"}</span>
+                    <span className="min-w-0 flex-1 font-medium break-words">{song?.title ?? "Kustutatud lugu"}</span>
                     <button
                       type="button"
                       className="btn-ghost min-w-11 px-2"
@@ -301,7 +302,7 @@ export function RehearsalForm({
       </section>
 
       <div className="sticky bottom-20 z-10 sm:bottom-4">
-        <SubmitButton className="btn-primary w-full shadow-lg shadow-black/40 sm:w-auto">{submitLabel}</SubmitButton>
+        <SubmitButton pending={pending} className="btn-primary w-full shadow-lg shadow-black/40 sm:w-auto">{submitLabel}</SubmitButton>
       </div>
     </form>
   );
