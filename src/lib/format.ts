@@ -9,9 +9,9 @@ export const STATUS_LABEL: Record<SongStatus, string> = {
 export const STATUS_ORDER: SongStatus[] = ["IDEA", "IN_PROGRESS", "READY"];
 
 export const STATUS_STYLE: Record<SongStatus, string> = {
-  IDEA: "border-sky-400/30 bg-sky-400/10 text-sky-300",
-  IN_PROGRESS: "border-amber-400/30 bg-amber-400/10 text-amber-300",
-  READY: "border-emerald-400/30 bg-emerald-400/10 text-emerald-300",
+  IDEA: "border-lavender/40 bg-lavender/15 text-zinc-300",
+  IN_PROGRESS: "border-indigo/70 bg-indigo/35 text-[#c3c4ff]",
+  READY: "border-sage/50 bg-sage/15 text-sage",
 };
 
 // Rehearsal dates are stored as plain dates (UTC midnight), so format in UTC.
