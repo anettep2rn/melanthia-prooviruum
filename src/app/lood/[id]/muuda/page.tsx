@@ -24,9 +24,17 @@ export default async function EditSongPage({ params }: { params: Promise<{ id: s
       <div className="mt-10 border-t border-zinc-800 pt-6">
         <h2 className="font-semibold">Kustuta lugu</h2>
         <p className="mt-1 mb-3 text-sm text-zinc-400">
-          Koos looga kustutatakse {count(song._count.notes, "proovimärkus", "proovimärkust")} ja{" "}
-          {count(song._count.issues, "probleem", "probleemi")} ning lugu eemaldatakse{" "}
-          {song._count.rehearsals === 1 ? "1 proovi" : `${song._count.rehearsals} proovi`} kavast. Seotud ülesanded jäävad alles kogu bändi ülesannetena.
+          {[
+            song._count.notes > 0 &&
+              `Koos looga kustutatakse ${count(song._count.notes, "proovimärkus", "proovimärkust")}.`,
+            song._count.issues > 0 &&
+              `Kustutatakse ka ${count(song._count.issues, "harjutamist vajav probleem", "harjutamist vajavat probleemi")}.`,
+            song._count.rehearsals > 0 &&
+              `Lugu eemaldatakse ${song._count.rehearsals === 1 ? "ühe proovi" : `${song._count.rehearsals} proovi`} kavast.`,
+            "Seotud ülesanded jäävad alles kogu bändi ülesannetena.",
+          ]
+            .filter(Boolean)
+            .join(" ")}
         </p>
         <ConfirmDelete
           action={deleteSong.bind(null, song.id)}

@@ -50,10 +50,16 @@ export function NoteItem({
   deleteAction: () => Promise<unknown>;
 }) {
   const [editing, setEditing] = useState(false);
+  // Show the saved text right away, even before the refreshed page data arrives.
+  const [saved, setSaved] = useState<{ from: string; to: string }>();
+  const shown = saved && saved.from === text ? saved.to : text;
   const fieldId = useId();
   const { state, onSubmit, pending } = useFormAction(async (prev: ActionState, fd: FormData) => {
     const res = await updateAction(prev, fd);
-    if (res.ok) setEditing(false);
+    if (res.ok) {
+      setSaved({ from: text, to: String(fd.get("text") ?? "").trim() });
+      setEditing(false);
+    }
     return res;
   });
 
@@ -68,7 +74,7 @@ export function NoteItem({
           name="text"
           rows={3}
           maxLength={2000}
-          defaultValue={text}
+          defaultValue={shown}
           className="input"
           autoFocus
           aria-invalid={!!state.fieldErrors?.text}
@@ -86,7 +92,7 @@ export function NoteItem({
 
   return (
     <div className="group flex items-start gap-2">
-      <p className="min-w-0 flex-1 whitespace-pre-wrap break-words pt-2.5">{text}</p>
+      <p className="min-w-0 flex-1 whitespace-pre-wrap break-words pt-2.5">{shown}</p>
       <button type="button" className="btn-ghost px-2 text-sm text-zinc-400" onClick={() => setEditing(true)}>
         Muuda
       </button>
