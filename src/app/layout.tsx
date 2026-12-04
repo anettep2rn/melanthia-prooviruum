@@ -1,15 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond } from "next/font/google";
 import { Butterfly } from "@/components/Butterfly";
 import { Nav } from "@/components/Nav";
 import "./globals.css";
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin", "latin-ext"],
-  weight: ["500", "600", "700"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: { default: "Melanthia prooviruum", template: "%s · Melanthia prooviruum" },
@@ -27,7 +19,15 @@ export const dynamic = "force-dynamic";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="et" className={cormorant.variable}>
+    <html lang="et">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap&subset=latin,latin-ext"
+        />
+      </head>
       <body className="min-h-dvh">
         {/* Faint ink butterfly drifting behind the content. */}
         <Butterfly
