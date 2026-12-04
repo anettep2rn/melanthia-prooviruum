@@ -1,0 +1,30 @@
+{
+  "name": "melanthia-prooviruum",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": "20.x || 22.x"
+  },
+  "scripts": {
+    "postinstall": "prisma generate",
+    "build": "prisma generate && next build",
+    "start": "prisma migrate deploy && node prisma/seed.mjs && next start",
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "node prisma/seed.mjs"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "@tailwindcss/postcss": "4.3.3",
+    "@types/node": "20.19.43",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "next": "15.5.29",
+    "prisma": "6.19.3",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "tailwindcss": "4.3.3",
+    "typescript": "5.9.3",
+    "zod": "4.6.7"
+  }
+}

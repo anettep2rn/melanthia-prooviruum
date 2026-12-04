@@ -1,0 +1,133 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SongStatus {
+  IDEA
+  IN_PROGRESS
+  READY
+}
+
+model Song {
+  id        String     @id @default(cuid())
+  title     String
+  bpm       Int?
+  tuning    String?
+  status    SongStatus @default(IDEA)
+  demoUrl   String?
+  demoNote  String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  rehearsals RehearsalSong[]
+  notes      SongNote[]
+  issues     PracticeIssue[]
+  tasks      Task[]
+}
+
+model Rehearsal {
+  id        String   @id @default(cuid())
+  date      DateTime @db.Date
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  songs       RehearsalSong[]
+  notesBySong SongNote[]
+  issues      RehearsalIssue[]
+  tasks       Task[]
+
+  @@index([date])
+}
+
+model RehearsalSong {
+  id          String    @id @default(cuid())
+  rehearsalId String
+  songId      String
+  position    Int
+  focus       String?
+  rehearsal   Rehearsal @relation(fields: [rehearsalId], references: [id], onDelete: Cascade)
+  song        Song      @relation(fields: [songId], references: [id], onDelete: Cascade)
+
+  @@unique([rehearsalId, songId])
+  @@index([songId])
+}
+
+/// A note written for a song during a rehearsal. Stored once and shown both
+/// in the rehearsal summary and in the song's history.
+model SongNote {
+  id          String    @id @default(cuid())
+  songId      String
+  rehearsalId String
+  text        String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  song        Song      @relation(fields: [songId], references: [id], onDelete: Cascade)
+  rehearsal   Rehearsal @relation(fields: [rehearsalId], references: [id], onDelete: Cascade)
+
+  @@index([songId])
+  @@index([rehearsalId])
+}
+
+model PracticeIssue {
+  id         String           @id @default(cuid())
+  songId     String
+  title      String
+  details    String?
+  resolved   Boolean          @default(false)
+  resolvedAt DateTime?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  song       Song             @relation(fields: [songId], references: [id], onDelete: Cascade)
+  rehearsals RehearsalIssue[]
+
+  @@index([songId, resolved])
+}
+
+model RehearsalIssue {
+  rehearsalId String
+  issueId     String
+  rehearsal   Rehearsal     @relation(fields: [rehearsalId], references: [id], onDelete: Cascade)
+  issue       PracticeIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+
+  @@id([rehearsalId, issueId])
+  @@index([issueId])
+}
+
+model Member {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+  tasks     Task[]
+}
+
+model Task {
+  id                String     @id @default(cuid())
+  description       String
+  done              Boolean    @default(false)
+  doneAt            DateTime?
+  assigneeId        String?
+  songId            String?
+  targetRehearsalId String?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  assignee          Member?    @relation(fields: [assigneeId], references: [id], onDelete: SetNull)
+  song              Song?      @relation(fields: [songId], references: [id], onDelete: SetNull)
+  targetRehearsal   Rehearsal? @relation(fields: [targetRehearsalId], references: [id], onDelete: SetNull)
+
+  @@index([assigneeId])
+  @@index([songId])
+  @@index([targetRehearsalId])
+  @@index([done])
+}
+
+/// Small key/value store for app bookkeeping (e.g. whether sample data was seeded).
+model AppMeta {
+  key   String @id
+  value String
+}
