@@ -34,7 +34,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           className="pointer-events-none fixed -right-24 top-24 z-0 w-[34rem] max-w-none rotate-[-14deg] text-lavender opacity-[0.07] sm:-right-16"
         />
         <Nav />
-        <main className="relative z-10 mx-auto max-w-3xl px-4 pb-28 pt-6 sm:pb-16">{children}</main>
+        <main className="relative z-10 mx-auto max-w-3xl px-4 pb-10 pt-6">{children}</main>
+        {/* Extra bottom padding on phones keeps the footer above the tab bar. */}
+        <footer className="relative z-10 mx-auto max-w-3xl border-t border-lavender/15 px-4 pt-6 pb-24 text-center text-xs text-zinc-500 sm:pb-8">
+          © 2026 Melanthia OÜ. Built with Claude Code
+        </footer>
       </body>
     </html>
   );
