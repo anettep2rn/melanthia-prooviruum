@@ -5,6 +5,7 @@ import { formatDate, todayUtc } from "@/lib/format";
 import { EmptyState } from "@/components/EmptyState";
 import { IssueForm } from "@/components/IssueForm";
 import { IssueItem } from "@/components/IssueItem";
+import { Recordings } from "@/components/Recordings";
 import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge } from "@/components/StatusBadge";
 import { TaskItem } from "@/components/TaskItem";
@@ -21,6 +22,10 @@ export default async function SongPage({ params }: { params: Promise<{ id: strin
   const song = await db.song.findUnique({
     where: { id },
     include: {
+      recordings: {
+        orderBy: { createdAt: "desc" },
+        include: { song: { select: { id: true, title: true } }, rehearsal: { select: { id: true, date: true } } },
+      },
       issues: { orderBy: [{ resolved: "asc" }, { createdAt: "desc" }] },
       tasks: {
         orderBy: [{ done: "asc" }, { createdAt: "desc" }],
@@ -85,6 +90,8 @@ export default async function SongPage({ params }: { params: Promise<{ id: strin
             <span aria-hidden className="text-zinc-500">↗</span>
           </a>
         )}
+
+        <Recordings recordings={song.recordings} songId={song.id} />
 
         {song.rehearsals.length > 0 && (
           <section>

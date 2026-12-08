@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { removeStoredFiles } from "@/lib/storage";
 import { GENERIC_ERROR, type ActionState } from "@/lib/action-state";
 import { dateString, fieldErrors, optionalText, requiredText, str } from "@/lib/validation";
 
@@ -100,7 +101,13 @@ export async function saveRehearsal(id: string | null, _prev: ActionState, fd: F
 }
 
 export async function deleteRehearsal(id: string) {
-  await db.rehearsal.delete({ where: { id } });
+  // Recordings that belong only to this rehearsal would be left with nothing – remove them and their files.
+  const orphans = await db.recording.findMany({ where: { rehearsalId: id, songId: null }, select: { storedName: true } });
+  await db.$transaction([
+    db.recording.deleteMany({ where: { rehearsalId: id, songId: null } }),
+    db.rehearsal.delete({ where: { id } }),
+  ]);
+  await removeStoredFiles(orphans.map((r) => r.storedName));
   revalidatePath("/", "layout");
   redirect("/proovid");
 }

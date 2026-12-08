@@ -28,6 +28,7 @@ model Song {
   notes      SongNote[]
   issues     PracticeIssue[]
   tasks      Task[]
+  recordings Recording[]
 }
 
 model Rehearsal {
@@ -41,6 +42,7 @@ model Rehearsal {
   notesBySong SongNote[]
   issues      RehearsalIssue[]
   tasks       Task[]
+  recordings  Recording[]
 
   @@index([date])
 }
@@ -130,4 +132,23 @@ model Task {
 model AppMeta {
   key   String @id
   value String
+}
+
+/// An uploaded audio file. The bytes live on the Railway Volume (see src/lib/storage.ts);
+/// only metadata is stored here. Linked to a song, a rehearsal, or both.
+model Recording {
+  id          String     @id @default(cuid())
+  title       String?
+  fileName    String
+  storedName  String     @unique
+  mimeType    String
+  size        Int
+  songId      String?
+  rehearsalId String?
+  createdAt   DateTime   @default(now())
+  song        Song?      @relation(fields: [songId], references: [id], onDelete: SetNull)
+  rehearsal   Rehearsal? @relation(fields: [rehearsalId], references: [id], onDelete: SetNull)
+
+  @@index([songId])
+  @@index([rehearsalId])
 }

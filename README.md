@@ -12,6 +12,8 @@ tööruumis ilma kasutajakontodeta; kõik andmed hoitakse Railway PostgreSQL and
 - **Proovid** – kuupäev, lugude valik ja järjekord, iga loo harjutamise fookus. Planeerimisel kuvatakse lahendamata
   probleemid ja lõpetamata ülesanded, mida saab prooviga siduda. Proovi ajal kirjutatud märkus salvestatakse **üks kord**
   (`SongNote` on seotud nii loo kui prooviga) ning see ilmub nii proovi kokkuvõttes kui ka loo ajaloos.
+- **Salvestised** – helifailide (mp3, m4a, wav, ogg, flac jm, kuni 300 MB) üleslaadimine ja kuulamine otse loo või
+  proovi lehel, ilma väliste linkideta. Failid hoitakse Railway Volume'il (vt allpool).
 - **Harjutamist vajavad probleemid** – konkreetsed lõigud või mured, mida saab lahendatuks märkida.
 - **Ülesanded** – kirjeldus, vastutaja (muudetav liikmete nimekiri), valikuline sihtproov, linnuke; seotud looga või kogu
   bändiga. Filtreerimine vastutaja ja oleku järgi.
@@ -23,6 +25,11 @@ tööruumis ilma kasutajakontodeta; kõik andmed hoitakse Railway PostgreSQL and
    automaatselt.
 3. Rakenduse teenuse **Variables** all lisa viide andmebaasile: `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`.
 4. **Settings → Networking → Generate Domain**, et saada avalik aadress.
+
+5. **Salvestiste jaoks:** rakenduse teenusel paremklõps (või **⌘K**) → **Attach Volume**, mount path näiteks `/data`.
+   Railway seab siis ise muutuja `RAILWAY_VOLUME_MOUNT_PATH` ja rakendus salvestab helifailid kausta `/data/audio`.
+   Ilma Volume'ita on üleslaadimine välja lülitatud (lehel kuvatakse selgitus), sest konteineri ketas tühjendatakse
+   iga paigaldusega. Soovi korral saab kausta määrata ka muutujaga `AUDIO_DIR`.
 
 Konfiguratsioon on failis [`railway.json`](railway.json):
 

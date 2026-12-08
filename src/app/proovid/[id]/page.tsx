@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { EmptyState } from "@/components/EmptyState";
 import { IssueItem } from "@/components/IssueItem";
+import { Recordings } from "@/components/Recordings";
 import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge } from "@/components/StatusBadge";
 import { TaskItem } from "@/components/TaskItem";
@@ -21,6 +22,10 @@ export default async function RehearsalPage({ params }: { params: Promise<{ id: 
   const rehearsal = await db.rehearsal.findUnique({
     where: { id },
     include: {
+      recordings: {
+        orderBy: { createdAt: "desc" },
+        include: { song: { select: { id: true, title: true } }, rehearsal: { select: { id: true, date: true } } },
+      },
       songs: {
         orderBy: { position: "asc" },
         include: { song: { select: { id: true, title: true, status: true, bpm: true, tuning: true } } },
@@ -160,6 +165,14 @@ export default async function RehearsalPage({ params }: { params: Promise<{ id: 
           </ul>
         </section>
       )}
+
+      <div className="mt-8">
+        <Recordings
+          recordings={rehearsal.recordings}
+          rehearsalId={id}
+          songs={rehearsal.songs.map((rs) => ({ id: rs.song.id, title: rs.song.title }))}
+        />
+      </div>
 
       <section className="mt-8">
         <div className="mb-2 flex items-center justify-between gap-2">

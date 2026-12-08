@@ -52,7 +52,7 @@ export default async function EditRehearsalPage({ params }: { params: Promise<{ 
           title="Kustutada proov?"
           message={
             <>
-              Proov {formatDate(rehearsal.date)} ja selle märkmed kustutatakse jäädavalt. Seda ei saa tagasi võtta.
+              Proov {formatDate(rehearsal.date)}, selle märkmed ja ainult selle prooviga seotud salvestised kustutatakse jäädavalt. Seda ei saa tagasi võtta.
             </>
           }
           label="Kustuta proov"

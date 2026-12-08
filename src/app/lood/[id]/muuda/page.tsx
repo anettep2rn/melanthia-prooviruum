@@ -39,7 +39,7 @@ export default async function EditSongPage({ params }: { params: Promise<{ id: s
         <ConfirmDelete
           action={deleteSong.bind(null, song.id)}
           title="Kustutada lugu?"
-          message={<>Lugu „{song.title}“ ja kõik selle märkmed kustutatakse jäädavalt. Seda ei saa tagasi võtta.</>}
+          message={<>Lugu „{song.title}“, kõik selle märkmed ja ainult selle looga seotud salvestised kustutatakse jäädavalt. Seda ei saa tagasi võtta.</>}
           label="Kustuta lugu"
         />
       </div>
